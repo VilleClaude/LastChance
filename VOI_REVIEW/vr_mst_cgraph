@@ -1,0 +1,89 @@
+#include <bits/stdc++.h>
+#define TIME  (1.0 * clock() / CLOCKS_PER_SEC)
+#define For(i,a,b) for(int i = a; i <= b; i++)
+#define Ford(i,a,b) for(int i = a; i >= b; i--)
+#define ll long long
+#define ii pair<int,int>
+#define fi first
+#define se second
+#define all(v) v.begin(),v.end()
+#define RRH(v) v.resize(unique(all(v)) - v.begin())
+
+using namespace std;
+const int  N = 1e6+7;
+const int M = 1e9+7;
+const ll oo = 3e18;
+
+mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
+
+long long GetRandom(long long l, long long r) {
+    return uniform_int_distribution<long long> (l, r)(rng);
+}
+
+int n, m;
+int par[N], siz[N], tim[N];
+vector<int> ut; 
+
+int findRoot(int x) {
+    while (par[x] != x) x = par[x];
+    return x;
+}
+
+int findAt(int x, int t) {
+    while (par[x] != x && tim[x] <= t) x = par[x];
+    return x;
+}
+
+int main() {
+    ios::sync_with_stdio(0); cin.tie(0);
+
+    #define TASK ""
+    if (fopen (".inp", "r")) {
+        freopen (".inp", "r", stdin);
+        freopen (".out", "w", stdout);
+    }
+    if(fopen(TASK".inp", "r")) {
+        freopen(TASK".inp", "r", stdin);
+        freopen(TASK".out", "w", stdout);
+    }
+
+    cin >> n >> m;
+    For(i, 1, n) par[i] = i, siz[i] = 1, tim[i] = INT_MAX;
+    ut.reserve(n);
+
+    string out;
+    out.reserve(m * 7);
+
+    For(i, 1, m) {
+        int t, u, v;
+        cin >> t >> u >> v;
+        if (t == 1) {
+            int a = findRoot(u), b = findRoot(v);
+            if (a == b) continue;
+            if (siz[a] < siz[b]) swap(a, b);
+            par[b] = a;
+            siz[a] += siz[b];
+            tim[b] = i;
+            ut.push_back(i);
+        } else {
+            int ans;
+            if (u == v) ans = 0;
+            else if (findRoot(u) != findRoot(v)) ans = -1;
+            else {
+                int lo = 0, hi = (int)ut.size() - 1;
+                while (lo < hi) {
+                    int mid = (lo + hi) >> 1;
+                    if (findAt(u, ut[mid]) == findAt(v, ut[mid])) hi = mid;
+                    else lo = mid + 1;
+                }
+                ans = ut[lo];
+            }
+            out += to_string(ans);
+            out += '\n';
+        }
+    }
+    cout << out;
+
+    cerr << "Time elapsed: " << TIME << " s.\n";
+    return 0;
+}
